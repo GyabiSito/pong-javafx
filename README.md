@@ -2,6 +2,9 @@
 
 Videojuego desarrollado para el **Laboratorio 3: Pong Intervenido**.
 
+<img width="899" height="668" alt="image" src="https://github.com/user-attachments/assets/7eb79ab2-05f2-4a12-b8c6-44753876bc1f" />
+
+
 ## Descripción
 
 Este proyecto implementa una versión intervenida del clásico **Pong**, desarrollada en **Java 21** con **JavaFX Canvas**.
