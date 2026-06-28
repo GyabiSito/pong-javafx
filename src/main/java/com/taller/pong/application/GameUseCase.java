@@ -21,6 +21,7 @@ public class GameUseCase {
     private final ScoringService scoringService;
     private final DifficultyService difficultyService;
     private final BallSpawnService ballSpawnService;
+    private final SoundEffects soundEffects;
 
     private GameState state;
     private double hitFlashTimer;
@@ -33,27 +34,47 @@ public class GameUseCase {
     private double scoreFlashTimer;
     private PlayerSide lastScorer;
 
+    public GameUseCase() {
+        this(SoundEffects.none());
+    }
+
+    public GameUseCase(SoundEffects soundEffects) {
+        this(
+                new CollisionService(),
+                new ScoringService(),
+                new DifficultyService(),
+                new BallSpawnService(),
+                soundEffects
+        );
+    }
+
     public GameUseCase(
             CollisionService collisionService,
             ScoringService scoringService,
             DifficultyService difficultyService,
-            BallSpawnService ballSpawnService
+            BallSpawnService ballSpawnService,
+            SoundEffects soundEffects
     ) {
         this.collisionService = collisionService;
         this.scoringService = scoringService;
         this.difficultyService = difficultyService;
         this.ballSpawnService = ballSpawnService;
+        this.soundEffects = soundEffects == null ? SoundEffects.none() : soundEffects;
+
         this.ball = new Ball();
+
         this.leftPaddle = new Paddle(
                 PlayerSide.LEFT,
                 40,
                 GameConfig.HEIGHT / 2 - GameConfig.PADDLE_INITIAL_HEIGHT / 2
         );
+
         this.rightPaddle = new Paddle(
                 PlayerSide.RIGHT,
                 GameConfig.WIDTH - 40 - GameConfig.PADDLE_WIDTH,
                 GameConfig.HEIGHT / 2 - GameConfig.PADDLE_INITIAL_HEIGHT / 2
         );
+
         this.score = new Score();
         this.state = GameState.START;
     }
@@ -84,8 +105,15 @@ public class GameUseCase {
         processDashRequests(input);
         updateActiveDashes(deltaTime);
         updatePaddles(deltaTime, input);
+
         ball.update(deltaTime);
-        collisionService.handleWallCollision(ball);
+
+        boolean hitWall = collisionService.handleWallCollision(ball);
+
+        if (hitWall) {
+            soundEffects.wallHit();
+        }
+
         handlePaddleCollision(leftPaddle);
         handlePaddleCollision(rightPaddle);
 
@@ -165,6 +193,7 @@ public class GameUseCase {
         if (state == GameState.START) {
             ballSpawnService.spawnFromCenterRandomDirection(ball);
             state = GameState.PLAYING;
+            soundEffects.start();
         }
     }
 
@@ -191,6 +220,7 @@ public class GameUseCase {
             collisionService.resolvePaddleCollision(ball, paddle);
             difficultyService.applyHitDifficulty(ball, paddle);
             hitFlashTimer = 0.12;
+            soundEffects.paddleHit();
         }
     }
 
@@ -198,6 +228,7 @@ public class GameUseCase {
         lastScorer = scorer;
         scoreFlashTimer = GameConfig.SCORE_FLASH_DURATION_SECONDS;
         score.addPoint(scorer);
+        soundEffects.score();
 
         if (score.hasWinner()) {
             state = GameState.FINISHED;

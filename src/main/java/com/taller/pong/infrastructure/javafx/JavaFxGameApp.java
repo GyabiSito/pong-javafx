@@ -20,11 +20,15 @@ public class JavaFxGameApp extends Application {
     public void start(Stage stage) {
         Canvas canvas = new Canvas(GameConfig.WIDTH, GameConfig.HEIGHT);
         InputState inputState = new InputState();
+
+        JavaFxSoundManager soundManager = new JavaFxSoundManager();
+
         GameUseCase gameUseCase = new GameUseCase(
                 new CollisionService(),
                 new ScoringService(),
                 new DifficultyService(),
-                new BallSpawnService()
+                new BallSpawnService(),
+                soundManager
         );
 
         GameCanvasRenderer renderer = new GameCanvasRenderer(canvas.getGraphicsContext2D());
@@ -48,7 +52,7 @@ public class JavaFxGameApp extends Application {
 
         JavaFxGameLoop gameLoop = new JavaFxGameLoop(gameUseCase, renderer, inputState);
 
-        stage.setTitle("Shrink Speed Pong");
+        stage.setTitle("Pong");
         stage.setScene(scene);
         stage.setResizable(false);
         stage.show();

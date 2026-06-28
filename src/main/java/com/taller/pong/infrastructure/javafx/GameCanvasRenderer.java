@@ -179,7 +179,7 @@ public class GameCanvasRenderer {
         if (snapshot.state() == GameState.START) {
             graphics.setFill(Color.WHITE);
             graphics.setFont(Font.font("Arial", FontWeight.BOLD, 26));
-            graphics.fillText("SHRINK SPEED PONG", GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 120);
+            graphics.fillText("Pong", GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 120);
 
             graphics.setFont(Font.font("Arial", 20));
             graphics.fillText("SPACE o boton Iniciar para empezar", GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 75);

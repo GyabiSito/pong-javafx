@@ -1,11 +1,10 @@
-# Shrink Speed Pong
+# Pong
 
 Videojuego desarrollado para el Laboratorio 3: Pong Intervenido.
 
 ## Descripcion
 
-Shrink Speed Pong es una variante del Pong clasico. La intervencion consiste en
-que cada vez que una paleta golpea la pelota, esa paleta se achica. Ademas, la
+La intervencion consiste en que cada vez que una paleta golpea la pelota, esa paleta se achica. Ademas, la
 pelota aumenta gradualmente su velocidad durante el intercambio.
 
 Esto hace que los rallies largos sean mas dificiles: los jugadores tienen menos

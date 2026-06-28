@@ -6,16 +6,23 @@ import com.taller.pong.domain.model.Paddle;
 import com.taller.pong.domain.model.PlayerSide;
 
 public class CollisionService {
-    public void handleWallCollision(Ball ball) {
+
+    public boolean handleWallCollision(Ball ball) {
+        boolean hitWall = false;
+
         if (ball.top() <= 0) {
             ball.setY(0);
             ball.bounceVertical();
+            hitWall = true;
         }
 
         if (ball.bottom() >= GameConfig.HEIGHT) {
             ball.setY(GameConfig.HEIGHT - ball.size());
             ball.bounceVertical();
+            hitWall = true;
         }
+
+        return hitWall;
     }
 
     public boolean collidesWithPaddle(Ball ball, Paddle paddle) {

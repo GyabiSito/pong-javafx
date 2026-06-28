@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.taller</groupId>
-    <artifactId>shrink-speed-pong</artifactId>
+    <artifactId>pong</artifactId>
     <version>1.0.0</version>
-    <name>Shrink Speed Pong</name>
+    <name>pong</name>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
