@@ -3,6 +3,7 @@ package com.taller.pong;
 import com.taller.pong.application.GameSnapshot;
 import com.taller.pong.application.GameUseCase;
 import com.taller.pong.application.InputState;
+import com.taller.pong.application.SoundEffects;
 import com.taller.pong.domain.constants.GameConfig;
 import com.taller.pong.domain.model.Ball;
 import com.taller.pong.domain.model.DashDirection;
@@ -17,6 +18,7 @@ import com.taller.pong.domain.rules.ScoringService;
 import java.util.Random;
 
 public class GameRulesSelfCheck {
+
     public static void main(String[] args) {
         startsPausedAndStartsWithSpace();
         randomSpawnCanGoLeftOrRight();
@@ -28,6 +30,8 @@ public class GameRulesSelfCheck {
         dashCooldownIsExposedInSnapshot();
         pointActivatesScoreFlash();
         pointResetsRound();
+
+        System.out.println("GameRulesSelfCheck OK");
     }
 
     private static void startsPausedAndStartsWithSpace() {
@@ -71,7 +75,10 @@ public class GameRulesSelfCheck {
 
         assert close(ball.velocityX(), 100 * GameConfig.SPEED_MULTIPLIER_ON_HIT);
         assert close(ball.velocityY(), 50 * GameConfig.SPEED_MULTIPLIER_ON_HIT);
-        assert close(paddle.height(), GameConfig.PADDLE_INITIAL_HEIGHT - GameConfig.PADDLE_SHRINK_ON_HIT);
+        assert close(
+                paddle.height(),
+                GameConfig.PADDLE_INITIAL_HEIGHT - GameConfig.PADDLE_SHRINK_ON_HIT
+        );
     }
 
     private static void directionalBounceUsesImpactZone() {
@@ -108,6 +115,7 @@ public class GameRulesSelfCheck {
     private static void paddleHitActivatesShortFlash() {
         GameUseCase game = newGame();
         game.startGame();
+
         GameSnapshot snapshot = game.snapshot();
         Ball ball = snapshot.ball();
         Paddle leftPaddle = snapshot.leftPaddle();
@@ -126,20 +134,27 @@ public class GameRulesSelfCheck {
     private static void dashRequestsStartFrameBasedDashOnlyWhilePlaying() {
         GameUseCase game = newGame();
         InputState input = new InputState();
+
         Paddle leftPaddle = game.snapshot().leftPaddle();
         double startY = leftPaddle.y();
 
         input.setLeftDashUpRequested(true);
         game.update(0, input);
+
         assert close(leftPaddle.y(), startY);
         assert !input.leftDashUpRequested();
 
         game.startGame();
+
         input.setLeftDashDownRequested(true);
         game.update(0, input);
+
         assert close(leftPaddle.y(), startY);
         assert !input.leftDashDownRequested();
-        assert close(game.snapshot().leftDashCooldownRemaining(), GameConfig.DASH_COOLDOWN_SECONDS);
+        assert close(
+                game.snapshot().leftDashCooldownRemaining(),
+                GameConfig.DASH_COOLDOWN_SECONDS
+        );
 
         game.update(0.03, new InputState());
         assert close(leftPaddle.y(), startY + GameConfig.DASH_SPEED * 0.03);
@@ -158,6 +173,7 @@ public class GameRulesSelfCheck {
                 800,
                 GameConfig.HEIGHT - GameConfig.PADDLE_INITIAL_HEIGHT - 5
         );
+
         paddle.dashMove(DashDirection.DOWN, GameConfig.DASH_DURATION_SECONDS);
         assert close(paddle.y(), GameConfig.HEIGHT - paddle.height());
     }
@@ -165,13 +181,18 @@ public class GameRulesSelfCheck {
     private static void dashCooldownIsExposedInSnapshot() {
         GameUseCase game = newGame();
         InputState input = new InputState();
+
         game.startGame();
 
         input.setRightDashUpRequested(true);
         game.update(0, input);
 
         GameSnapshot snapshot = game.snapshot();
-        assert close(snapshot.rightDashCooldownRemaining(), GameConfig.DASH_COOLDOWN_SECONDS);
+
+        assert close(
+                snapshot.rightDashCooldownRemaining(),
+                GameConfig.DASH_COOLDOWN_SECONDS
+        );
         assert close(snapshot.rightDashCooldownRatio(), 1);
         assert close(snapshot.leftDashCooldownRatio(), 0);
 
@@ -182,11 +203,13 @@ public class GameRulesSelfCheck {
     private static void pointActivatesScoreFlash() {
         GameUseCase game = newGame();
         game.startGame();
+
         game.snapshot().ball().setX(-game.snapshot().ball().size() - 1);
 
         game.update(0, new InputState());
 
         GameSnapshot snapshot = game.snapshot();
+
         assert snapshot.scoreFlashActive();
         assert snapshot.lastScorer() == PlayerSide.RIGHT;
 
@@ -197,13 +220,16 @@ public class GameRulesSelfCheck {
     private static void pointResetsRound() {
         GameUseCase game = newGame();
         game.startGame();
+
         GameSnapshot beforePoint = game.snapshot();
+
         beforePoint.leftPaddle().shrink();
         beforePoint.ball().setX(-beforePoint.ball().size() - 1);
 
         game.update(0, new InputState());
 
         GameSnapshot afterPoint = game.snapshot();
+
         assert afterPoint.score().right() == 1;
         assert afterPoint.state() == GameState.PLAYING;
         assert close(afterPoint.leftPaddle().height(), GameConfig.PADDLE_INITIAL_HEIGHT);
@@ -216,7 +242,8 @@ public class GameRulesSelfCheck {
                 new CollisionService(),
                 new ScoringService(),
                 new DifficultyService(),
-                new BallSpawnService()
+                new BallSpawnService(),
+                SoundEffects.none()
         );
     }
 
@@ -228,3 +255,4 @@ public class GameRulesSelfCheck {
         return Math.abs(left - right) < 0.000001;
     }
 }
+
